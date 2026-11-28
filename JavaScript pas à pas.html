@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JavaScript pas à pas</title>
+<style>
+:root{--bg:#f5f6fb;--c:#fff;--t:#1d2433;--m:#5b6475;--a:#4f46e5;--g:#16a34a;--r:#dc2626;--b:#e2e5ee;--k:#0f172a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f121b;--c:#1a1f2d;--t:#e8ebf4;--m:#9aa3b8;--a:#818cf8;--b:#2b3245;--k:#070a12}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--t);font:16px/1.6 system-ui,Segoe UI,Arial,sans-serif;display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+nav{background:var(--c);border-right:1px solid var(--b);padding:14px 10px;position:sticky;top:0;height:100vh;overflow:auto}
+nav h2{font-size:17px;margin:4px 8px 10px}
+nav button{display:flex;gap:8px;width:100%;text-align:left;border:0;background:none;color:var(--t);padding:7px 10px;border-radius:8px;cursor:pointer;font:inherit;font-size:14px}
+nav button:hover,nav button.on{background:color-mix(in srgb,var(--a) 15%,transparent)}
+main{padding:22px;max-width:900px;width:100%}
+h1{margin:0 0 6px;font-size:26px}h3{margin:22px 0 6px;color:var(--a);font-size:15px;text-transform:uppercase;letter-spacing:.04em}
+.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:14px 16px;margin:10px 0}
+pre,textarea{background:var(--k);color:#e2e8f0;border-radius:10px;padding:12px;font:13px/1.5 ui-monospace,Consolas,monospace;overflow-x:auto;margin:6px 0;width:100%}
+textarea{min-height:150px;resize:vertical;border:0}
+.b{background:var(--a);color:#fff;border:0;border-radius:8px;padding:7px 13px;cursor:pointer;font:inherit;font-size:14px;margin:3px 3px 3px 0}
+.b.s{background:var(--c);color:var(--t);border:1px solid var(--b)}.b.on{outline:3px solid var(--g)}
+input[type=text],input[type=number]{padding:6px 9px;border:1px solid var(--b);border-radius:8px;background:var(--bg);color:var(--t);font:inherit}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.note{color:var(--m);font-size:14px}
+.rm{border-left:4px solid #f59e0b;background:color-mix(in srgb,#f59e0b 12%,var(--c));padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0;font-size:14.5px}
+.bar{height:12px;background:var(--b);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g);transition:width .5s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.mem{display:flex;gap:10px;flex-wrap:wrap}.box{border:2px solid var(--a);border-radius:10px;min-width:92px;padding:6px 10px;text-align:center;transition:.3s}.box.f{background:var(--a);color:#fff;transform:scale(1.08)}.box small{display:block;color:var(--m)}.box.f small{color:#fff}
+.sim{position:relative;border:1px dashed var(--a);border-radius:12px;padding:12px;margin:8px 0}
+.ov{position:absolute;inset:0;background:#0006;display:flex;align-items:center;justify-content:center;border-radius:12px;z-index:3}.dg{background:var(--c);border-radius:10px;padding:16px;min-width:230px;box-shadow:0 8px 30px #0005}
+iframe{width:100%;height:130px;border:1px solid var(--b);border-radius:10px;background:#fff}
+.ok{color:var(--g)}.ko{color:var(--r)}.hl{background:#fde68a;color:#000;border-radius:4px;padding:0 3px}
+.q button{display:block;width:100%;text-align:left;margin:5px 0}.fl{animation:fl .8s}@keyframes fl{from{background:#fde68a}}
+@media(max-width:800px){body{grid-template-columns:1fr}nav{position:static;height:auto;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--b)}nav h2{display:none}nav button{white-space:nowrap;width:auto}main{padding:14px}}
+</style></head><body>
+<nav id="nav" aria-label="Chapitres"></nav><main id="m"></main>
+<script>
+/* ===== Données du cours (d'après le PDF fourni ; les « remarques » sont des ajouts pédagogiques signalés) ===== */
+const C=[
+{t:'Définition de JavaScript',d:'Comment une page web peut-elle réagir à un clic sans se recharger ?',
+p:'JavaScript est un <b>langage de script</b> : un langage de programmation léger, le plus populaire sur Internet. Il est <b>interprété</b> (les scripts s’exécutent sans compilation préliminaire) et <b>exécuté côté client</b> : par le navigateur. Il est généralement intégré directement dans les pages web. Il sert à créer une interface interactive (menus, alertes pop-up, fenêtres), modifier le contenu et le style d’un élément, remplacer des images sans recharger la page et masquer/afficher du contenu.',
+c:`document.write("Je suis du JavaScript !");`,k:'Langage de script · interprété · côté client (navigateur) · intégré aux pages web.',h:`document.write("2 + 3 = " + (2+3));`,s:'pipe',
+q:'Où le JavaScript du cours est-il exécuté ?',o:['Dans le navigateur (côté client)','Chez l’hébergeur uniquement','Dans l’écran'],r:0,e:'Le cours précise : exécuté côté client, c’est-à-dire par le navigateur.',
+rm:'Aujourd’hui JavaScript peut aussi s’exécuter côté serveur (Node.js) : ce point ne figure pas dans le PDF.'},
+{t:'Insérer JavaScript dans HTML',d:'Où écrire le code pour que le navigateur le trouve ?',
+p:'Deux façons : <b>JavaScript interne</b> (dans la page HTML, dans le <code>&lt;body&gt;</code>, dans le <code>&lt;head&gt;</code> ou dans les deux) et <b>JavaScript externe</b> (dans un fichier séparé <code>.js</code>, pratique quand le même code sert à plusieurs pages). Le script se comporte comme s’il se trouvait exactement à l’endroit de la balise <code>&lt;script&gt;</code>.',
+c:`<h1>Bonjour</h1>
+<script>
+document.write(" - script dans le body");
+<\/script>`,k:'Interne = dans la page (head/body). Externe = fichier .js. Le script agit à l’endroit de sa balise.',h:`<p>Avant</p>
+<script>document.write("<p>Pendant</p>");<\/script>
+<p>Après</p>`,
+q:'Quand utiliser un fichier .js externe ?',o:['Quand le même code sert à plusieurs pages','Jamais','Seulement dans le head'],r:0,e:'Le cours : pratique lorsque le même code est utilisé dans plusieurs pages.',
+rm:'L’attribut <code>type="text/javascript"</code> du PDF n’est pas obligatoire (le PDF le dit aussi : JavaScript est la valeur par défaut).'},
+{t:'JavaScript interne et externe',d:'Que se passe-t-il si on déplace le code dans un autre fichier ?',
+p:'Dans le cas externe, la page HTML contient une balise <code>&lt;script src="mon.js"&gt;&lt;/script&gt;</code> et le code (ici l’<code>alert</code>) est écrit dans <code>mon.js</code>. Le résultat est identique : le navigateur charge le fichier puis exécute le code.',
+c:`<h1>Bonjour tout le monde</h1>
+<script>
+document.write(" c'est tout");
+alert("c'est mon premier exemple JavaScript");
+<\/script>`,k:'Même résultat en interne ou en externe ; l’externe se réutilise dans plusieurs pages.',h:`alert("Ce code pourrait être dans mon.js");`,s:'ext',
+q:'Que contient la page HTML pour utiliser un fichier externe ?',o:['Une balise script avec src','Le code copié deux fois','Rien du tout'],r:0,e:'La page référence le fichier .js avec l’attribut src.',
+rm:'Dans l’exemple externe du PDF, le texte est <code>\'\\c\\\'est…\'</code> : le <code>\\c</code> est une faute de frappe ; on écrit <code>\\\'</code> pour une apostrophe dans une chaîne entre apostrophes.'},
+{t:'Déclarations et instructions',d:'Un programme, c’est quoi exactement ?',
+p:'Un programme JavaScript est une <b>liste d’instructions</b> exécutées par le navigateur, dans l’ordre. Elles utilisent valeurs, opérateurs, expressions, mots-clés et commentaires (<code>//</code>). Le point-virgule de fin est facultatif en JavaScript mais fortement recommandé ; il est nécessaire pour mettre plusieurs instructions sur une même ligne.',
+c:`var x, y, z; // Énoncé 1
+x = 5;       // Énoncé 2
+y = 6;       // Énoncé 3
+z = x + y;   // Énoncé 4
+document.write(z);`,k:'Programme = liste d’instructions · point-virgule recommandé · obligatoire pour plusieurs instructions par ligne.',h:`var a = 2; var b = 3; document.write(a * b);`,
+q:'Quand le point-virgule est-il nécessaire ?',o:['Pour plusieurs instructions sur une ligne','Jamais','Seulement pour alert'],r:0,e:'Le cours : nécessaire si l’on met plus d’une instruction sur une seule ligne.'},
+{t:'Variables et nommage',d:'Où ranger une information pour la réutiliser plus tard ?',
+p:'Une variable est un <b>conteneur</b> pour stocker des données. Sa valeur peut changer au cours du script. On y accède par son <b>identifiant</b> (son nom). Les identifiants sont sensibles à la casse : <code>Nom</code>, <code>NOM</code> et <code>nom</code> sont 3 variables différentes. Ils doivent commencer par une lettre ou le tiret bas (<code>nom</code>, <code>_nom</code>).',
+c:`var nom = "Sara";
+var Nom = "Karim";
+document.write(nom + " et " + Nom);`,k:'Variable = conteneur · valeur modifiable · nom sensible à la casse · commence par lettre ou _.',h:`var _age = 15;
+document.write(_age);`,s:'mem',
+q:'Lequel est un nom de variable valide ?',o:['_nom','2nom','mon nom'],r:0,e:'Un identifiant commence par une lettre ou _ ; il ne commence pas par un chiffre et ne contient pas d’espace.'},
+{t:'Déclarer avec var',d:'Faut-il dire à JavaScript si x est un nombre ou un texte ?',
+p:'On n’a pas besoin de préciser le type à la déclaration. <code>var</code> n’est utilisé qu’une seule fois, à la déclaration. Une variable déclarée sans valeur vaut <code>undefined</code>, puis peut recevoir un nombre, puis du texte.',
+c:`var x;          // x est undefined
+document.write(x + "<br>");
+x = 10.0;       // x vaut 10
+document.write(x + "<br>");
+x = "Hello";    // x contient le texte Hello
+document.write(x + "<br>");
+var y = 6;      // y vaut 6
+document.write(y);`,k:'var déclare une fois · pas de type · sans valeur = undefined.',h:`var x = 1; x = "un"; document.write(x);`,s:'mem',
+q:'Que vaut x après « var x; » ?',o:['undefined','0','""'],r:0,e:'Déclarée sans valeur, la variable vaut undefined.',
+rm:'Le PDF indique que VAR, var et Var sont le même mot-clé : c’est inexact, JavaScript est sensible à la casse et seul <code>var</code> fonctionne. Aujourd’hui on préfère <code>let</code> et <code>const</code>.'},
+{t:'Afficher avec document.write()',d:'Comment faire écrire du texte à la page ?',
+p:'<code>document.write(x)</code> écrit dans la page. On peut concaténer avec <code>+</code> : <code>"Hello" + x</code>. <b>Limite</b> (cours) : à n’utiliser que pour essai ; appelé après l’exécution du document HTML, il supprime tout le code HTML existant.',
+c:`var x = "World";
+document.write("Hello " + x);`,k:'document.write affiche · réservé aux essais · après chargement il efface la page.',h:`document.write("<b>Gras</b> et " + 5 + 6);`,s:'wr',
+q:'Que fait document.write() appelé après le chargement ?',o:['Il efface le HTML existant','Il ajoute à la fin','Rien'],r:0,e:'Le cours : il supprimera tout le code HTML existant.',
+rm:'Aujourd’hui on modifie la page avec <code>element.textContent</code> ou <code>innerHTML</code>.'},
+{t:'Interagir avec alert()',d:'Comment afficher un message pop-up ?',
+p:'<code>window.alert("message")</code> ouvre une fenêtre avec un message et un bouton OK. Le script s’arrête jusqu’au clic sur OK.',
+c:`window.alert("message");`,k:'alert(message) : affiche une fenêtre avec OK.',h:`alert("Bienvenue " + "!");`,s:'dlg:alert',
+q:'Que fait window.alert("Salut") ?',o:['Affiche une fenêtre de message','Demande une saisie','Efface la page'],r:0,e:'alert affiche seulement un message.'},
+{t:'Interagir avec prompt()',d:'Comment demander son prénom à l’utilisateur ?',
+p:'<code>window.prompt("texte")</code> ouvre une fenêtre avec un champ de saisie et renvoie ce qui a été tapé, qu’on range dans une variable : <code>var nom = window.prompt("Insert your name:");</code>',
+c:`var nom = window.prompt("Insert your name:");
+document.write("Bonjour " + nom);`,k:'prompt renvoie la saisie · on la stocke dans une variable.',h:`var age = prompt("Ton âge ?");
+alert("Dans un an : " + (Number(age) + 1));`,s:'dlg:prompt',
+q:'Que renvoie prompt() ?',o:['Le texte saisi','Toujours true','Rien'],r:0,e:'La valeur saisie par l’utilisateur.',
+rm:'prompt renvoie du texte (ou null si on annule), même si on tape un nombre.'},
+{t:'Interagir avec confirm()',d:'Comment demander « Êtes-vous sûr ? »',
+p:'<code>window.confirm("Are you sure?")</code> affiche OK / Annuler et renvoie une réponse rangée dans une variable : <code>var rep = window.confirm("Are you sure?");</code>',
+c:`var rep = window.confirm("Are you sure?");
+document.write("Réponse : " + rep);`,k:'confirm renvoie true (OK) ou false (Annuler).',h:`if (confirm("Continuer ?")) { alert("Suite"); }`,s:'dlg:confirm',
+q:'Quelle valeur renvoie confirm() si on clique sur Annuler ?',o:['false','true','undefined'],r:0,e:'OK donne true, Annuler donne false.',
+rm:'Le PDF ne précise pas ces valeurs : c’est un complément pédagogique.'},
+{t:'Conditions if … else',d:'Comment faire réagir le programme selon une valeur ?',
+p:'<code>if (condition) { … } else { … }</code> : si la condition est vraie, le premier bloc s’exécute ; sinon c’est le bloc du <code>else</code>. Dans l’exemple du cours, <code>x &lt; 0</code> donne « négatif », sinon « positif ».',
+c:`var x = prompt("Enter a number");
+if (x < 0) {
+  alert("You entered a negative number");
+} else {
+  alert("You entered a positive number");
+}`,k:'if (condition) {si vrai} else {sinon} : un seul bloc est exécuté.',h:`var n = 7;
+if (n % 2 == 0) { alert("pair"); } else { alert("impair"); }`,s:'ifs',
+q:'Avec x = 3, quel message est affiché ?',o:['positive number','negative number','Aucun'],r:0,e:'3 < 0 est faux : le bloc else s’exécute.',
+rm:'Avec x = 0 le cours affiche « positive » : zéro n’est ni positif ni négatif (un test supplémentaire serait plus juste).'},
+{t:'Exécution du code',d:'Quand le code est-il exécuté ?',
+p:'Le code JavaScript s’exécute au <b>chargement de la page</b> ou quand le navigateur <b>déclenche un événement</b>. Toutes les instructions sont exécutées au chargement ; certaines définissent seulement des fonctions appelées plus tard. Des appels ou du code peuvent être attachés comme « event handlers » via les attributs de balise.',
+c:`<img src="velo.png" onclick="alert('clicked!')">
+<p>Clique l'image (ou son texte alternatif)</p>`,k:'Au chargement OU quand un événement survient · les fonctions attendent d’être appelées.',h:`<button onclick="alert('Salut')">Clique</button>`,
+q:'Quand une fonction définie dans le script s’exécute-t-elle ?',o:['Quand on l’appelle','Jamais','Avant le HTML'],r:0,e:'Définir une fonction ne l’exécute pas : elle est appelée plus tard.',
+rm:'On préfère aujourd’hui <code>addEventListener</code> aux attributs <code>onclick</code>.'},
+{t:'Les événements',d:'Qu’est-ce qui peut « déclencher » du code ?',
+p:'Un événement se produit à la suite d’une activité : un clic sur un lien, la fin du chargement de la page, le curseur qui entre dans une zone, un laps de temps écoulé, un formulaire soumis.',
+c:`<button onclick="alert('Clic !')">Clique-moi</button>`,k:'Clic · chargement · survol · temps écoulé · soumission de formulaire.',h:`<p onmouseover="this.style.color='red'">Survole-moi</p>`,s:'ev',
+q:'Lequel est un événement cité dans le cours ?',o:['Le curseur entre dans une zone','Le disque dur chauffe','Le Wi-Fi coupe'],r:0,e:'Fait partie des cinq événements du cours.'},
+{t:'Applications et utilisations',d:'À quoi sert JavaScript dans une vraie page ?',
+p:'Créer une interface interactive (menu, alerte pop-up, fenêtres), modifier le contenu et le style d’un élément, remplacer une image sans recharger la page, masquer/afficher du contenu. Il fonctionne dans tous les principaux navigateurs. Le PDF renvoie vers des exercices (« Applications », « Utilisations », « Ressources ») dont les liens ne sont pas inclus ici.',
+c:`document.body.style.background = "#fde68a";
+document.write("Fond modifié");`,k:'Interface, contenu, style, images, masquer/afficher · tous les navigateurs.',h:`document.write("<h2>Titre créé par JS</h2>");`,s:'app',
+q:'Que permet JavaScript sans recharger la page ?',o:['Remplacer une image','Changer de navigateur','Éteindre l’écran'],r:0,e:'Exemple cité dans le cours.'}
+];
+/* ===== Progression (localStorage) ===== */
+let S={seen:{},ok:{},ko:{},t:0,log:[]};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem('jsp')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('jsp',JSON.stringify(S))}catch(e){}};
+const logA=m=>{S.log.unshift(new Date().toLocaleTimeString('fr-FR')+' – '+m);S.log=S.log.slice(0,12);save()};
+setInterval(()=>{S.t+=5;save()},5000);
+const $=s=>document.querySelector(s),M=$('#m');
+const pct=()=>Math.round((Object.keys(S.seen).length+Object.keys(S.ok).length)/(C.length*2)*100);
+/* ===== Navigation ===== */
+function nav(cur){$('#nav').innerHTML='<h2>📘 JavaScript</h2><button data-v="home" class="'+(cur=='home'?'on':'')+'">🏠 Tableau de bord</button>'+C.map((c,i)=>`<button data-v="${i}" class="${cur==i?'on':''}">${S.ok[i]?'✅':S.seen[i]?'🔹':'⚪'} ${i+1}. ${c.t}</button>`).join('')+'<button data-v="lab" class="'+(cur=='lab'?'on':'')+'">💻 Atelier de code</button><button data-v="final" class="'+(cur=='final'?'on':'')+'">🏁 Évaluation finale</button>';
+ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v))}
+function go(v){location.hash=v;show(v)}
+function show(v){v=String(v||'home');nav(v);scrollTo(0,0);
+ if(v=='home')home();else if(v=='lab')lab();else if(v=='final')final();else chap(+v)}
+/* ===== Accueil ===== */
+function home(){const nx=C.findIndex((c,i)=>!S.ok[i]),rev=C.map((c,i)=>i).filter(i=>S.ko[i]&&!S.ok[i]);
+ M.innerHTML=`<h1>JavaScript pas à pas</h1><p class=note>Découvrir → Comprendre → Observer → Manipuler → Retenir → S’évaluer.</p>
+ <div class=card><b>Progression : ${pct()} %</b><div class=bar><i style="width:${pct()}%"></i></div><p class=note>Chapitres terminés : ${Object.keys(S.ok).length}/${C.length} · Temps : ${Math.round(S.t/60)} min</p>
+ ${nx>=0?`<button class=b data-g=${nx}>Prochaine notion : ${C[nx].t}</button>`:'<b class=ok>Tous les chapitres sont maîtrisés 🎉</b>'}
+ ${rev.length?`<p class=ko>À revoir : ${rev.map(i=>C[i].t).join(', ')}</p>`:''}</div>
+ <div class=grid>${C.map((c,i)=>`<div class=card><b>${i+1}. ${c.t}</b><br><span class=note>${S.ok[i]?'✅ Maîtrisé':S.seen[i]?'🔹 En cours':'⚪ À faire'}</span><br><button class="b s" data-g=${i}>Ouvrir</button></div>`).join('')}</div>
+ <h3>Historique</h3><div class=card class=note>${S.log.map(l=>'<div class=note>'+l+'</div>').join('')||'<span class=note>Aucune activité.</span>'}</div>
+ <h3>Sauvegarde</h3><button class=b id=ex>Exporter ma progression</button><button class="b s" id=rs>Réinitialiser</button><textarea id=exo hidden style="min-height:70px"></textarea>`;
+ M.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go(b.dataset.g));
+ $('#ex').onclick=()=>{const t=$('#exo');t.hidden=0;t.value=JSON.stringify(S);t.select();try{document.execCommand('copy')}catch(e){}};
+ $('#rs').onclick=()=>{if(confirm('Effacer toute la progression ?')){S={seen:{},ok:{},ko:{},t:0,log:[]};save();go('home')}}}
+/* ===== Chapitre ===== */
+function chap(i){const c=C[i];S.seen[i]=1;logA('Chapitre '+(i+1)+' consulté');nav(i);
+ M.innerHTML=`<h1>${i+1}. ${c.t}</h1>
+ <h3>1 · Découvrir</h3><div class=card>🤔 ${c.d}</div>
+ <h3>2 · Comprendre</h3><div class=card>${c.p}</div>${c.rm?`<div class=rm>📝 <b>Remarque pédagogique (ajout, pas dans le PDF) :</b> ${c.rm}</div>`:''}
+ <h3>3 · Observer</h3><pre></pre>
+ ${c.s?'<h3>4 · Visualiser</h3><div class=sim id=sim></div>':''}
+ <h3>${c.s?5:4} · Manipuler</h3><div id=lab></div>
+ <h3>Assistant</h3><div class=row><button class="b s" id=a1>Reformuler</button><button class="b s" id=a2>Autre exemple</button></div><div id=as class=note></div>
+ <h3>Retenir</h3><div class=card>⭐ ${c.k}</div>
+ <h3>S’évaluer</h3><div id=qz></div>
+ <div class=row><button class=b ${i?`data-g=${i-1}`:'hidden'}>← Précédent</button><button class=b data-g=${i<C.length-1?i+1:'final'}>Suivant →</button></div>`;
+ M.querySelector('pre').textContent=c.c;
+ if(c.s){const[n,a]=c.s.split(':');SIM[n]($('#sim'),a)}
+ playground($('#lab'),c.c);
+ $('#a1').onclick=()=>$('#as').innerHTML='En bref : '+c.k;
+ $('#a2').onclick=()=>{$('#as').innerHTML='<pre></pre>';$('#as pre').textContent=c.h;logA('Exemple supplémentaire ch.'+(i+1))};
+ quiz($('#qz'),i);M.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go(b.dataset.g))}
+/* ===== Quiz ===== */
+function quiz(el,i){const c=C[i];el.innerHTML=`<div class="card q"><b>${c.q}</b><div id=o${i}></div><div id=f${i}></div></div>`;
+ const O=el.querySelector('#o'+i),F=el.querySelector('#f'+i);
+ c.o.forEach((t,j)=>{const b=document.createElement('button');b.className='b s';b.textContent=t;b.onclick=()=>{
+  const good=j==c.r;O.querySelectorAll('button').forEach(x=>x.disabled=1);
+  if(good){S.ok[i]=1;delete S.ko[i]}else S.ko[i]=1;save();logA('Question ch.'+(i+1)+(good?' réussie':' ratée'));nav(location.hash.slice(1)||'home');
+  F.innerHTML=`<p class="${good?'ok':'ko'}"><b>${good?'✅ Correct !':'❌ Pas tout à fait : tu as choisi « '+t+' ».'}</b> ${c.e}</p><button class="b s">Recommencer</button>`;
+  F.querySelector('button').onclick=()=>quiz(el,i)};O.appendChild(b)})}
+function final(){M.innerHTML='<h1>Évaluation finale</h1><p class=note>Une question par chapitre : tout le cours est couvert. La correction n’apparaît qu’après ta réponse.</p><div id=sc class=card></div><div id=qs></div>';
+ C.forEach((c,i)=>{const d=document.createElement('div');d.innerHTML=`<small class=note>Chapitre ${i+1}</small>`;const q=document.createElement('div');d.appendChild(q);$('#qs').appendChild(d);quiz(q,i)});
+ $('#sc').innerHTML='Réussites enregistrées : <b>'+Object.keys(S.ok).length+'/'+C.length+'</b>'}
+/* ===== Éditeur / exécution réelle dans un iframe isolé ===== */
+let CON=null;
+addEventListener('message',e=>{if(!CON||!e.data||!e.data.k)return;const d=e.data,li=document.createElement('div');li.textContent='['+d.k+'] '+d.v;li.className=d.k=='err'?'ko':'';CON.appendChild(li)});
+function playground(el,code){el.innerHTML=`<textarea spellcheck=false></textarea><div class=row><button class=b id=run>▶ Exécuter</button><button class="b s" id=rst>↺ Réinitialiser</button><label class=note>Réponse de prompt() : <input type=text id=pv value="Sara" size=8></label></div><iframe sandbox="allow-scripts" title="Résultat"></iframe><pre id=cons style="min-height:44px">Console…</pre>`;
+ const T=el.querySelector('textarea'),F=el.querySelector('iframe');T.value=code;
+ const run=()=>{CON=el.querySelector('#cons');CON.textContent='';
+  const pv=JSON.stringify(el.querySelector('#pv').value).replace(/</g,'\\x3c');
+  const hk='<script>var PV='+pv+',L=function(m){parent.postMessage(m,"*")};alert=function(m){L({k:"alert",v:String(m)})};confirm=function(m){L({k:"confirm",v:String(m)+" → true"});return true};prompt=function(m){L({k:"prompt",v:String(m)+" → "+PV});return PV};console.log=function(){L({k:"log",v:[].join.call(arguments," ")})};onerror=function(e,s,l){L({k:"err",v:e+" (ligne "+l+")"})};<\/script>';
+  const v=T.value;F.srcdoc=hk+(v.trim()[0]=='<'?v:'<script>'+v+'<\/script>');logA('Code exécuté')};
+ el.querySelector('#run').onclick=run;el.querySelector('#rst').onclick=()=>{T.value=code;run()}}
+function lab(){M.innerHTML='<h1>Atelier de code</h1><p class=note>Écris du JavaScript (ou une page HTML complète) et exécute-le. alert/confirm/prompt sont simulés dans la console ; les erreurs s’affichent en rouge.</p><div id=lb></div>';
+ playground($('#lb'),'var x = 10;\nvar y = 5;\nvar z = x + y;\nconsole.log("z vaut " + z);\ndocument.write("Résultat : " + z);')}
+/* ===== Simulateurs ===== */
+const SIM={
+pipe(e){const I={HTML:['📄','définit la structure : titres, paragraphes, boutons.'],CSS:['🎨','définit l’apparence : couleurs, tailles, mise en page.'],JavaScript:['⚙️','définit le comportement : réagit aux clics, calcule, modifie la page.'],Navigateur:['🌐','lit HTML, CSS et JavaScript, puis affiche la page et exécute le script.']},K=Object.keys(I);
+ e.innerHTML='<div class=row>'+K.map(k=>`<button class="b s" data-k=${k}>${I[k][0]} ${k}</button>`).join('→')+'</div><p id=o class=note>Clique sur une technologie, ou lance l’animation.</p><button class=b id=an>▶ Animer</button>';
+ const sel=k=>{e.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k==k));e.querySelector('#o').textContent=k+' '+I[k][1]};
+ e.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>sel(b.dataset.k));e.querySelector('#an').onclick=()=>K.forEach((k,i)=>setTimeout(()=>sel(k),i*1300))},
+ext(e){let x=0;const J='alert("c\'est mon premier exemple JavaScript");';
+ const d=()=>{e.innerHTML=`<div class=row style="align-items:stretch"><div style="flex:1;min-width:200px"><b>fichier .html</b><pre>${x?'&lt;script src="mon.js"&gt;&lt;/script&gt;':'&lt;script&gt;\n'+J.replace(/</g,'&lt;')+'\n&lt;/script&gt;'}</pre></div><div style="flex:1;min-width:200px"><b>fichier mon.js</b><pre>${x?J:'(vide)'}</pre></div></div><button class=b id=mv>${x?'⬅ Remettre le code dans le HTML':'➡ Déplacer le code vers mon.js'}</button><p class=note>Dans les deux cas, le navigateur exécute : <span class=hl>${J}</span></p>`;e.querySelector('#mv').onclick=()=>{x=1-x;d()}};d()},
+mem(e){let m={x:'undefined',y:'undefined',z:'undefined'},h='';
+ const d=()=>{e.innerHTML=`<div class=row><label>x = <input type=number id=ix value=10 style="width:70px"></label><label>y = <input type=number id=iy value=5 style="width:70px"></label><button class=b id=go>▶ Exécuter pas à pas</button><button class="b s" id=inc>x = x + 1</button></div><div class=mem>${['x','y','z'].map(k=>`<div class="box ${h==k?'f':''}"><small>${k}</small><b>${m[k]}</b></div>`).join('')}</div><p class=note id=st>var x, y, z → x = … → y = … → z = x + y</p>`;
+  e.querySelector('#go').onclick=()=>{const X=+e.querySelector('#ix').value,Y=+e.querySelector('#iy').value,st=[()=>{m={x:'undefined',y:'undefined',z:'undefined'};h='';return'1. var x, y, z : 3 cases créées (undefined)'},()=>{m.x=X;h='x';return'2. x = '+X},()=>{m.y=Y;h='y';return'3. y = '+Y},()=>{m.z=X+Y;h='z';return'4. z = x + y = '+(X+Y)}];
+   st.forEach((f,i)=>setTimeout(()=>{const t=f();d();e.querySelector('#st').textContent=t;e.querySelector('#ix').value=X;e.querySelector('#iy').value=Y},i*900))};
+  e.querySelector('#inc').onclick=()=>{if(m.x=='undefined')return;m.x=+m.x+1;h='x';const X=m.x,Y=e.querySelector('#iy').value;d();e.querySelector('#ix').value=X;e.querySelector('#iy').value=Y;e.querySelector('#st').textContent='x = x + 1 : la valeur de x change, z garde l’ancien résultat tant qu’on ne recalcule pas.'}};d()},
+wr(e){e.innerHTML='<div class=row><input type=text id=tx value="Bonjour !"><label class=note><input type=checkbox id=af> appeler après le chargement</label><button class=b id=sh>Afficher</button></div><iframe sandbox="allow-scripts" style="height:90px"></iframe><p class=note>Sans la case : le texte s’ajoute après le titre. Avec la case : tout le HTML existant disparaît.</p>';
+ e.querySelector('#sh').onclick=()=>{const t=JSON.stringify(e.querySelector('#tx').value).replace(/</g,'\\x3c'),a=e.querySelector('#af').checked;
+  e.querySelector('iframe').srcdoc='<h2>Titre de la page</h2><script>'+(a?'window.onload=function(){document.write('+t+')}':'document.write('+t+')')+'<\/script>'}},
+dlg(e,type){e.innerHTML=`<div class=row><input type=text id=ms value="Message de test"><button class=b id=ln>Lancer ${type}()</button></div><p id=rs class=note>Résultat…</p>`;
+ e.querySelector('#ln').onclick=()=>{const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class=dg><p><b>${e.querySelector('#ms').value.replace(/</g,'&lt;')}</b></p>${type=='prompt'?'<input type=text id=pi style="width:100%"><br><br>':''}<button class=b id=ok>OK</button>${type!='alert'?'<button class="b s" id=no>Annuler</button>':''}</div>`;e.appendChild(o);
+  const fin=v=>{o.remove();e.querySelector('#rs').textContent=type+'() renvoie : '+v};
+  o.querySelector('#ok').onclick=()=>fin(type=='alert'?'undefined (rien)':type=='prompt'?JSON.stringify(o.querySelector('#pi').value):'true');
+  const n=o.querySelector('#no');if(n)n.onclick=()=>fin(type=='prompt'?'null':'false')}},
+ifs(e){e.innerHTML=`<div class=row><label>x = <input type=number id=ix value=-5 style="width:80px"></label><button class=b id=ev>Évaluer</button></div><pre><span id=l1>if (x &lt; 0) {</span>
+<span id=l2>  alert("Nombre négatif");</span>
+<span id=l3>} else {</span>
+<span id=l4>  alert("Nombre positif ou nul");</span>
+}</pre><p id=r class=note>Choisis x puis évalue.</p>`;
+ e.querySelector('#ev').onclick=()=>{const x=+e.querySelector('#ix').value,neg=x<0;['l1','l2','l3','l4'].forEach(i=>e.querySelector('#'+i).className='');
+  e.querySelector('#l1').className='hl';setTimeout(()=>{e.querySelector(neg?'#l2':'#l4').className='hl';e.querySelector('#r').innerHTML=`x vaut ${x} → condition <b>${x} &lt; 0</b> est <b>${neg}</b> → chemin ${neg?'if':'else'} → message : <b>${neg?'Nombre négatif':'Nombre positif ou nul'}</b>`},700)}},
+ev(e){e.innerHTML=`<div class=row><button class=b id=e1>Clic</button><span id=e2 class=b style="background:#0d9488">Survole-moi</span><form id=e3 class=row><input type=text id=e4 placeholder="formulaire" size=10><button class=b>Envoyer</button></form><button class="b s" id=e5>Simuler le chargement</button><button class="b s" id=e6>Minuteur 2 s</button></div><div id=lg class=note>Événements déclenchés :</div>`;
+ const L=n=>{const d=document.createElement('div');d.textContent='⚡ '+n;d.className='fl';e.querySelector('#lg').appendChild(d)};
+ e.querySelector('#e1').onclick=()=>L('click');e.querySelector('#e2').onmouseover=()=>L('mouseover');e.querySelector('#e3').onsubmit=ev=>{ev.preventDefault();L('submit')};e.querySelector('#e4').onfocus=()=>L('focus');e.querySelector('#e5').onclick=()=>L('load (page terminée de se charger)');e.querySelector('#e6').onclick=()=>setTimeout(()=>L('laps de temps écoulé (setTimeout)'),2000)},
+app(e){let h=0,s=0,im=0;e.innerHTML='<div class=row><button class=b id=a1>Modifier le style</button><button class=b id=a2>Masquer / afficher</button><button class=b id=a3>Remplacer l’image</button></div><p id=tx style="font-size:20px">Un texte dynamique</p><div id=im style="font-size:50px">🚲</div>';
+ const t=e.querySelector('#tx');e.querySelector('#a1').onclick=()=>{s=1-s;t.style.color=s?'#dc2626':'';t.style.fontWeight=s?'800':''};e.querySelector('#a2').onclick=()=>{h=1-h;t.style.display=h?'none':''};e.querySelector('#a3').onclick=()=>{im=1-im;e.querySelector('#im').textContent=im?'🚗':'🚲'}}
+};
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+</script></body></html>
